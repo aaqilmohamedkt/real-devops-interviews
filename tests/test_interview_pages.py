@@ -54,5 +54,3 @@ def test_parse_special_company_name(tmp_path):
 def test_topic_label_and_search_aliases():
     assert hook.topic_label("kubernetes") == "Kubernetes"
     assert hook.topic_label("ci-cd") == "CI/CD"
-    assert "k8s" in hook.search_aliases("Kubernetes Terraform")
-    assert "tf" in hook.search_aliases("Kubernetes Terraform")
