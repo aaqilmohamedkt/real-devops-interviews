@@ -1,9 +1,11 @@
 import importlib.util
+import sys
 from pathlib import Path
 
 HOOK = Path(__file__).resolve().parents[1] / "hooks" / "interview_pages.py"
 spec = importlib.util.spec_from_file_location("interview_pages", HOOK)
 hook = importlib.util.module_from_spec(spec)
+sys.modules["interview_pages"] = hook
 spec.loader.exec_module(hook)
 
 
