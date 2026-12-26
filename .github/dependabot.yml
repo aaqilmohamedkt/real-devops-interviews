@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    labels:
+      - dependencies
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    labels:
+      - dependencies
+    groups:
+      python-packages:
+        patterns:
+          - "*"
+    ignore:
+      # mkdocs-material requires mkdocs < 2 (see requirements-docs.txt)
+      - dependency-name: mkdocs
+        versions:
+          - ">=2.0.0"
