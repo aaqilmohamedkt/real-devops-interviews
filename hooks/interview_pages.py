@@ -53,7 +53,7 @@ TOPIC_LABELS = {"aws": "AWS", "gcp": "GCP", "ci-cd": "CI/CD", "sre": "SRE"}
 
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 FENCE = re.compile(r"^\s*(```|~~~)")
-LIST_ITEM = re.compile(r"^\s{0,3}(?:\d+\.|[-*+])\s+\S")
+LIST_ITEM = re.compile(r"^\s{0,3}(?:\d+[.)]|[-*+])\s+\S")
 H1 = re.compile(r"^# .*$", re.M)
 
 
