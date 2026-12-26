@@ -33,6 +33,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install test dependencies
-        run: python -m pip install --upgrade pip pytest pyyaml
+        run: python -m pip install --upgrade pip pytest pyyaml mkdocs
       - name: Run tests
         run: python -m pytest tests -q
