@@ -11,6 +11,7 @@ spec.loader.exec_module(hook)
 
 def write(tmp_path, name, text):
     path = tmp_path / name
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return path
 
@@ -32,31 +33,32 @@ def test_count_questions_ignores_fences_and_nested():
     assert hook.count_questions(text) == 1
 
 
-def test_parse_frontmatter_and_meta(tmp_path):
-    path = write(tmp_path, "acme.md", "---\ntitle: Acme\n---\n\n# Acme\n\n> **Company:** Acme | **Role:** SRE | **Level:** Mid | **Topics:** Kubernetes, Terraform\n\n1) One?\n2) Two?\n")
-    data = hook.parse(str(path), "acme.md")
-    assert data["company"] == "Acme"
-    assert data["topics"] == ["Kubernetes", "Terraform"]
-    assert data["questions"] == 2
+def test_parse_frontmatter(tmp_path):
+    path = write(tmp_path, "acme/devops.md", "---\ncompany: Acme\nrole: SRE\nlevel: Mid\ntags: [kubernetes, terraform]\n---\n\n# Acme\n\n1) One?\n2) Two?\n")
+    data = hook.parse(path, "acme/devops.md")
+    assert data is not None
+    assert data.company == "Acme"
+    assert data.topics == ["Kubernetes", "Terraform"]
+    assert data.questions == 2
 
 
 def test_parse_special_company_name(tmp_path):
-    path = write(tmp_path, "lt.md", "# L&T\n\n> **Company:** L&T | **Topics:** AWS\n\n1. One?\n")
-    data = hook.parse(str(path), "lt.md")
-    assert data["company"] == "L&T"
-    assert data["slug"] == "lt"
+    path = write(tmp_path, "L&T/devops.md", "# L&T\n\n1. One?\n")
+    data = hook.parse(path, "L&T/devops.md")
+    assert data is not None
+    assert data.company == "L&T"
+    assert data.company_slug == "l-and-t"
 
 
-def test_slugify_and_company_sort():
-    assert hook.slugify("L&T Infotech") == "l-and-t-infotech"
-    assert hook.slugify("AT&T") == "at-and-t"
-    companies = ["beta", "Alpha", "10x"]
-    assert sorted(companies, key=lambda c: c.casefold()) == ["10x", "Alpha", "beta"]
+def test_slug_and_company_name():
+    assert hook.slug("L&T Infotech") == "l-and-t-infotech"
+    assert hook.slug("GitHub Actions") == "github-actions"
+    assert hook.company_name("tcs") == "TCS"
+    assert hook.company_name("acme") == "Acme"
 
 
-def test_search_aliases_cover_abbreviations():
-    aliases = hook.search_aliases("Kubernetes Terraform GitHub Actions L&T")
-    assert "k8s" in aliases
-    assert "tf" in aliases
-    assert "gha" in aliases
-    assert "l and t" in aliases
+def test_topic_name_and_aliases():
+    assert hook.topic_name("k8s") == "Kubernetes"
+    assert hook.topic_name("ci-cd") == "CI/CD"
+    assert "k8s" in hook.ALIASES["kubernetes"]
+    assert "tf" in hook.ALIASES["terraform"]
